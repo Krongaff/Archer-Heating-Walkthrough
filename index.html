@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archer House — Communal Heating Walkthrough &amp; Engineering Roadmap</title>
+<style>
+  :root {
+    --pine: #13221b;
+    --pine-dark: #0b1410;
+    --card: #121c18;
+    --brass: #c9a24a;
+    --brass-light: #f3d88b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: rgba(201, 162, 74, 0.35);
+    --red-accent: #ef4444;
+    --sky-accent: #38bdf8;
+    --green-accent: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background-color: var(--pine-dark);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(201,162,74,0.04) 0 2px, transparent 2px 36px),
+      repeating-linear-gradient(90deg, rgba(201,162,74,0.04) 0 2px, transparent 2px 36px),
+      radial-gradient(circle at 50% 0%, #192d24 0%, #0b1410 75%);
+    line-height: 1.6;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 18px 60px; }
+  header.hero {
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    background: linear-gradient(135deg, #162820 0%, #0e1814 100%);
+    border: 1.5px solid var(--brass); border-radius: 14px;
+    padding: 20px 24px; margin-bottom: 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  }
+  header.hero img.crest { width: 76px; height: 76px; object-fit: contain; border-radius: 50%; border: 2px solid var(--brass); background: #0d1511; flex-shrink: 0; }
+  header.hero .title-block { text-align: center; flex: 1; }
+  header.hero h1 { margin: 0 0 6px; font-family: Georgia, serif; font-size: clamp(1.35rem, 2.8vw, 1.95rem); color: var(--brass-light); letter-spacing: 0.4px; }
+  header.hero p { margin: 0; color: #cbd5e1; font-size: 0.96rem; }
+  .pipe-connector {
+    width: 10px; height: 34px; margin: 0 auto;
+    background: linear-gradient(90deg, #991b1b, #ef4444, #991b1b);
+    border-left: 1px solid var(--brass); border-right: 1px solid var(--brass);
+  }
+  .stage {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .stage-badge {
+    display: inline-block; font-size: 0.76rem; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; color: #0b1410; background: var(--brass);
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .stage h2 { margin: 0 0 10px; font-family: Georgia, serif; color: var(--brass-light); font-size: 1.38rem; }
+  .stage p { margin: 0 0 12px; color: #dbeafe; }
+  .split { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; }
+  .split .col-text { flex: 1 1 380px; }
+  .split .col-media { flex: 0 0 270px; margin: 0 auto; text-align: center; }
+  .split .col-media img { width: 100%; border-radius: 10px; border: 2px solid var(--brass); box-shadow: 0 8px 20px rgba(0,0,0,0.5); display: block; }
+  img.zoomable { cursor: zoom-in; transition: transform 0.18s ease, box-shadow 0.18s ease; }
+  img.zoomable:hover { transform: scale(1.02); box-shadow: 0 10px 26px rgba(201,162,74,0.35); }
+  #lightbox {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(6, 11, 9, 0.92); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; flex-direction: column; padding: 20px; cursor: zoom-out;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 94vw; max-height: 84vh; border-radius: 10px; border: 2px solid var(--brass); box-shadow: 0 16px 48px rgba(0,0,0,0.8); }
+  #lightbox p { color: #f3d88b; font-size: 0.9rem; margin-top: 10px; text-align: center; }
+  .caption { font-size: 0.8rem; color: var(--muted); margin-top: 6px; font-style: italic; }
+  .callout {
+    background: rgba(201, 162, 74, 0.09); border-left: 3.5px solid var(--brass);
+    padding: 12px 15px; border-radius: 6px; margin: 12px 0; font-size: 0.94rem;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 14px; }
+  .box {
+    background: rgba(11, 20, 16, 0.78); border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px; padding: 16px;
+  }
+  .box h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--brass-light); }
+  .box.synthesis { border: 1.5px solid var(--green-accent); background: rgba(16, 185, 129, 0.08); }
+  .box.warn { border-color: rgba(239, 68, 68, 0.45); }
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; text-transform: uppercase; }
+  .tag-red { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .tag-amber { background: rgba(245,158,11,0.2); color: #fde68a; }
+  .tag-blue { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+  .tag-green { background: rgba(52,211,153,0.2); color: #6ee7b7; }
+  svg.schematic { width: 100%; height: auto; background: #0a110e; border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; display: block; }
+  .cta-bar { text-align: center; margin-top: 22px; }
+  .btn {
+    display: inline-block; background: linear-gradient(135deg, #f3d88b, #c9a24a);
+    color: #0b1410; font-weight: 700; text-decoration: none; padding: 12px 22px;
+    border-radius: 8px; box-shadow: 0 4px 14px rgba(201,162,74,0.35);
+  }
+  @media (max-width: 640px) {
+    header.hero { flex-direction: column; text-align: center; }
+    .split .col-media { flex: 1 1 100%; max-width: 280px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <img src="images/Archer_House.png" alt="Archer House Crest" class="crest" onerror="this.style.display='none'">
+    <div class="title-block">
+      <h1>Archer House Communal Heating</h1>
+      <p>A calm walk-through from the plant room to your radiators — showing how mapping our roof-space valves and tuning what is inside each flat depend on each other to cut bills for everyone.</p>
+    </div>
+    <img src="images/bvl-logo.svg" alt="Battersea Village Limited" class="crest" onerror="this.style.display='none'">
+  </header>
+
+  <!-- STAGE 1: PLANT ROOM -->
+  <section class="stage">
+    <span class="stage-badge">Stage 01 · Basement Plant Room</span>
+    <h2>1. Behind the scenes: a capable, intelligent engine room</h2>
+    <p>When residents only experience the communal heating through a half-yearly service-charge bill or a lukewarm radiator, it is easy to feel disconnected and powerless. Stepping inside the plant room tells a very different story.</p>
+    <p>Archer House is served by a warm, purpose-built commercial plant featuring <strong>four modular gas boilers capable of delivering nearly 1 MW of heat</strong>, paired with plate heat exchangers, duty-and-standby circulating pumps, and weather-compensated controls. Notice that down here, pipework is foil-insulated and valves are clearly numbered with stamped brass discs (such as tag <strong>24</strong>) — the exact standard we want to extend up into the roof space.</p>
+    <div class="grid-2" style="margin-bottom: 14px;">
+      <div class="box" style="text-align: center;">
+        <img class="zoomable" onclick="openLightbox(this)" title="Click to enlarge" src="images/4boilers.png" alt="Four stacked modular commercial gas boilers in Archer House plant room producing nearly 1 MW of heat" style="width: 100%; height: 215px; object-fit: cover; border-radius: 8px; border: 2px solid var(--brass); display: block;">
+        <div class="caption">Four stacked modular commercial boilers delivering nearly 1 MW of heat (click to enlarge).</div>
+      </div>
+      <div class="box" style="text-align: center;">
+        <img class="zoomable" onclick="openLightbox(this)" title="Click to enlarge" src="images/boiler-room-163153.jpg" alt="Foil-insulated plant room pipework, plate heat exchanger, and numbered brass valve tag 24" style="width: 100%; height: 215px; object-fit: cover; border-radius: 8px; border: 2px solid var(--brass); display: block;">
+        <div class="caption">Foil-insulated mains, plate heat exchanger, and numbered brass valve tags (click to enlarge).</div>
+      </div>
+    </div>
+
+    <svg class="schematic" viewBox="0 0 820 155" role="img" aria-label="Plant room modulating boiler flow and return schematic">
+      <rect x="20" y="25" width="190" height="105" rx="8" fill="#13221b" stroke="#c9a24a" stroke-width="1.8"/>
+      <text x="115" y="55" text-anchor="middle" fill="#f3d88b" font-size="13" font-weight="bold">MODULATING BOILERS</text>
+      <text x="115" y="75" text-anchor="middle" fill="#cbd5e1" font-size="11">Weather-compensated</text>
+      <text x="115" y="92" text-anchor="middle" fill="#cbd5e1" font-size="11">BMS control &amp; pumps</text>
+      <text x="115" y="114" text-anchor="middle" fill="#6ee7b7" font-size="10.5">Peak condensing below 55°C return</text>
+
+      <line x1="210" y1="55" x2="560" y2="55" stroke="#ef4444" stroke-width="5"/>
+      <polygon points="560,55 548,48 548,62" fill="#ef4444"/>
+      <text x="385" y="45" text-anchor="middle" fill="#fca5a5" font-size="11.5" font-weight="bold">PRIMARY FLOW (~55°C–65°C) → UP TO ROOF SPACE</text>
+
+      <line x1="560" y1="105" x2="210" y2="105" stroke="#38bdf8" stroke-width="5"/>
+      <polygon points="210,105 222,98 222,112" fill="#38bdf8"/>
+      <text x="385" y="125" text-anchor="middle" fill="#7dd3fc" font-size="11.5" font-weight="bold">← PRIMARY RETURN (Cooler return = higher condensing efficiency)</text>
+
+      <rect x="570" y="25" width="230" height="105" rx="8" fill="#13221b" stroke="#64748b" stroke-width="1.5"/>
+      <text x="685" y="55" text-anchor="middle" fill="#f3d88b" font-size="12.5" font-weight="bold">WHERE EFFICIENCY IS WON</text>
+      <text x="685" y="76" text-anchor="middle" fill="#e2e8f0" font-size="11">Boilers modulate smoothly when</text>
+      <text x="685" y="93" text-anchor="middle" fill="#e2e8f0" font-size="11">flats take only the heat they need</text>
+      <text x="685" y="110" text-anchor="middle" fill="#e2e8f0" font-size="11">&amp; return cooler water to the plant.</text>
+    </svg>
+
+    <div class="callout">
+      <strong>Key engineering insight — two halves of the same loop:</strong> The plant room itself isn’t the problem. The real gas savings come from fixing what happens inside our 96 flats — freeing stuck valves, fitting TRVs on manual-wheel radiators, balancing lockshields, and stopping continuous tank circulation. <strong>Crucially, the two depend on each other:</strong> without numbering and mapping the isolation valves up in the roof space, engineers cannot safely switch off an individual riser to fix stuck valves or balance radiators inside people’s apartments without shutting down and draining the entire building.
+    </div>
+  </section>
+
+  <div class="pipe-connector"></div>
+
+  <!-- STAGE 2: ROOF SPACE & MAX -->
+  <section class="stage">
+    <span class="stage-badge">Stage 02 · The Roof Space</span>
+    <h2>2. Up in the rafters: the missing map of strategic isolation valves</h2>
+    <div class="split">
+      <div class="col-text">
+        <p>From the basement, the main heating and hot-water spines rise to the 1930s roof space, branching out across the timber rafters in five parallel hessian-lagged runs before dropping down through the building’s vertical risers.</p>
+        <p>Scattered along those loft runs are strategic <strong>riser and branch isolation valves</strong>. Over the decades, many of these valves have never been numbered, tagged, or recorded on a modern schematic.</p>
+        <div class="callout">
+          <strong>Why numbering &amp; documenting roof-space valves is essential:</strong>
+          <br>Without a verified valve map, a routine repair inside a single flat—such as replacing a seized TRV or fixing a weeping tank valve—can force engineers to <strong>shut down and drain the entire building</strong>, leaving dozens of neighbours without heat and introducing fresh oxygenated water (and sludge) into the system.
+        </div>
+        <p><strong>Enter Max Roofspace:</strong> Systematically tagging each loft valve with a stamped brass disc and logging which riser and flats it serves turns guesswork into calm, surgical maintenance.</p>
+      </div>
+      <div class="col-media">
+        <img class="zoomable" onclick="openLightbox(this)" title="Click to enlarge" src="images/max3.jpeg" alt="Max Roofspace inspecting roof-space valves and hessian-lagged pipes">
+        <div class="caption">Max Roofspace — keeping the five hessian-lagged spines, brass valve tags, and riser spreadsheet in order.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pipe-connector"></div>
+
+  <!-- STAGE 3: RISERS & IN-FLAT -->
+  <section class="stage">
+    <span class="stage-badge">Stage 03 · Vertical Risers &amp; Inside Each Flat</span>
+    <h2>3. Dropping down the risers: why 15%–30% of communal gas goes to waste</h2>
+    <p>Once hot water drops down from the roof space into individual flats, four everyday issues quietly drive up the building’s gas bill:</p>
+
+    <div class="grid-2">
+      <div class="box">
+        <span class="tag tag-amber">1 · Space Heating</span>
+        <h3>“Old-school” manual wheels &amp; open windows</h3>
+        <p>Flats without Thermostatic Radiator Valves (TRVs)—or with TRV pins stuck open—run radiators flat-out in mild weather. Residents naturally open windows to cool down, dumping paid-for boiler heat straight outside.</p>
+      </div>
+      <div class="box">
+        <span class="tag tag-amber">2 · Hydraulic Balance</span>
+        <h3>Wide-open lockshields (“short-circuiting”)</h3>
+        <p>If a radiator’s return lockshield is wide open, hot water rushes straight through that flat and returns hot (~55°C) to the plant room—starving flats further along the riser and stopping the boilers from condensing efficiently.</p>
+      </div>
+      <div class="box">
+        <span class="tag tag-blue">3 · Hot Water Tanks</span>
+        <h3>Continuous primary circulation &amp; bare cylinders</h3>
+        <p>On older rectangular Elson tanks, a worn diverter valve (or a ~55°C feed that never trips a 65°C wax capsule) lets boiler water circulate nonstop through the tank coil, while unlagged cylinders turn airing cupboards into permanent heaters.</p>
+      </div>
+      <div class="box">
+        <span class="tag tag-blue">4 · Party-Wall Spurs</span>
+        <h3>Unmapped branch &amp; party-wall feeds</h3>
+        <p>Some flats receive heating pipes through a party wall from next door. When neighbouring branch valves are shut off during renovations, adjacent flats lose heating—even while their unvalved bathroom radiator stays warm.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="pipe-connector"></div>
+
+  <!-- STAGE 4: DIALECTICAL ARGUMENTATION -->
+  <section class="stage">
+    <span class="stage-badge">Stage 04 · Dialectical Decision Matrix</span>
+    <h2>4. Four paths forward — weighing the engineering &amp; financial reality</h2>
+    <p>Whenever a communal heating system faces high bills or age-related quirks, four competing arguments usually emerge. Looking at all four calmly shows why a staged, evidence-led approach beats every extreme.</p>
+
+    <div class="grid-2">
+      <!-- THESIS -->
+      <div class="box">
+        <span class="tag tag-amber">Position A · Status Quo</span>
+        <h3>“Leave it alone and just patch faults”</h3>
+        <p><strong>The argument:</strong> Avoids upfront project effort and keeps service charges predictable in the short term.</p>
+        <p><strong>Why it falls short:</strong> Leaves 15%–30% of communal gas going out open windows and bare airing cupboards every winter, and leaves the building vulnerable to full-system drain-downs whenever a flat needs a valve repair.</p>
+      </div>
+
+      <!-- ANTITHESIS 1: ALL ELECTRIC -->
+      <div class="box warn">
+        <span class="tag tag-red">Position B · Rip Out &amp; Go All-Electric</span>
+        <h3>“Scrap the communal plant for individual electric heaters”</h3>
+        <p><strong>The argument:</strong> Sounds simple—each flat installs its own electric radiators and electric water heater, ending communal gas bills.</p>
+        <p><strong>Why it is a costly trap:</strong></p>
+        <ul style="margin: 6px 0 0 18px; padding: 0; font-size: 0.92rem; color: #cbd5e1;">
+          <li><strong>3.5×–4× higher fuel cost:</strong> UK grid electricity (~24–27p/kWh) costs nearly four times natural gas (~6–7p/kWh), doubling or tripling annual flat heating bills.</li>
+          <li><strong>1930s electrical capacity limits:</strong> Existing 60A single-phase flat supplies and street feeders cannot support 96 flats running 6–10 kW of electric heat plus hot water simultaneously without a massive UKPN substation upgrade.</li>
+          <li><strong>Paying twice:</strong> Lease covenants still require maintaining the existing communal plant unless every lease is formally varied.</li>
+        </ul>
+      </div>
+
+      <!-- ANTITHESIS 2: BIG BANG HIU -->
+      <div class="box">
+        <span class="tag tag-blue">Position C · Immediate On-Demand HIUs</span>
+        <h3>“Replace every tank with plate heat exchangers now”</h3>
+        <p><strong>The genuine benefits:</strong> On-demand Heat Interface Units (HIUs) deliver <strong>endless hot water</strong>, <strong>mains-pressure showers</strong> (eliminating noisy booster pumps), reclaimed airing-cupboard space, and low return temperatures.</p>
+        <p><strong>Why jumping straight here is premature:</strong> Retrofitting 96 flats costs £250k–£500k+, requires converting bathroom cold feeds from gravity cisterns to balanced cold mains, and <strong>cannot be safely phased without first mapping and tagging the roof-space isolation valves</strong>.</p>
+      </div>
+
+      <!-- SYNTHESIS -->
+      <div class="box synthesis">
+        <span class="tag tag-green">The Synthesis · Stage 1 First</span>
+        <h3>Map the roof space, survey the flats &amp; capture quick wins</h3>
+        <p><strong>How it resolves the debate:</strong></p>
+        <ul style="margin: 6px 0 0 18px; padding: 0; font-size: 0.92rem; color: #e2e8f0;">
+          <li><strong>Immediate 15%–30% gas savings:</strong> Identify “old-school” manual wheel flats for a bulk TRV fit-out, balance lockshields, lag bare cylinders, and fix stuck tank diverters.</li>
+          <li><strong>Surgical repairs:</strong> Tagging the roof-space valves isolates individual risers so flat repairs never require draining the whole building.</li>
+          <li><strong>Future-ready baseline:</strong> Builds the exact hydraulic &amp; asset record needed for Ofgem compliance and any future HIU upgrade.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cta-bar">
+      <a href="https://github.io" class="btn">Open the Archer House Resident Guide &amp; Survey →</a>
+    </div>
+  </section>
+
+</div>
+<div id="lightbox" onclick="closeLightbox()">
+  <img id="lb-img" src="" alt="">
+  <p id="lb-cap"></p>
+</div>
+<script>
+function openLightbox(el) {
+  document.getElementById("lb-img").src = el.src;
+  document.getElementById("lb-cap").textContent = el.alt + " (click anywhere or press Esc to close)";
+  document.getElementById("lightbox").classList.add("open");
+}
+function closeLightbox() {
+  document.getElementById("lightbox").classList.remove("open");
+}
+document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeLightbox(); });
+</script>
+</body>
+</html>
